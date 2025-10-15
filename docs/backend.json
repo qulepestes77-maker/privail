@@ -1,0 +1,73 @@
+{
+  "entities": {
+    "User": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "User",
+      "type": "object",
+      "description": "Represents a user of the CivilCompass application.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the user entity."
+        },
+        "firstName": {
+          "type": "string",
+          "description": "The first name of the user."
+        },
+        "lastName": {
+          "type": "string",
+          "description": "The last name of the user."
+        },
+        "email": {
+          "type": "string",
+          "description": "The email address of the user.",
+          "format": "email"
+        },
+        "registrationDate": {
+          "type": "string",
+          "description": "The date and time when the user registered.",
+          "format": "date-time"
+        },
+        "lastLogin": {
+          "type": "string",
+          "description": "The date and time of the user's last login.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "firstName",
+        "lastName",
+        "email",
+        "registrationDate"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/users/{userId}",
+        "definition": {
+          "entityName": "User",
+          "schema": {
+            "$ref": "#/backend/entities/User"
+          },
+          "description": "Stores user profile information. The 'userId' is the Firebase Authentication UID. Provides direct ownership-based access control.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The Firebase Authentication UID of the user."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "This Firestore data structure is designed for the CivilCompass application, focusing on secure user management and scalable data storage while adhering to Authorization Independence and QAPs. It leverages path-based ownership for user data and structural segregation to maintain a homogeneous security posture. User data is stored under `/users/{userId}`, enabling straightforward ownership-based security rules. The structure explicitly supports the creation and management of user accounts and associated profile information.\n\n**Authorization Independence:** The design inherently achieves authorization independence as security rules will primarily rely on `request.auth.uid` and the path structure. No `get()` calls are required to validate user ownership. All user-specific data resides under the `/users/{userId}` path, allowing for easy validation that the requesting user is the owner of the data.  There is no reliance on parent document attributes for authorization.\n\n**QAPs (Rules are not Filters):** The path-based ownership (`/users/{userId}`) structure directly supports secure `list` operations. Rules can easily filter by `request.auth.uid` to ensure users can only access their own data. Collections are segregated according to access needs, ensuring that rules do not need to act as filters."
+  }
+}
